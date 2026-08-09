@@ -29,21 +29,42 @@ setTimeout(() => {
   }
 
   // Leaflet already manages a bottom-right container for its own controls.
-  // Moving our locate button into it means both share the same right edge
-  // and consistent spacing, with no manual pixel math needed.
+  // Moving our locate button and map-type toggle into it means all
+  // controls share the same right edge and consistent spacing.
   const bottomRightContainer = document.querySelector('.leaflet-bottom.leaflet-right');
   const locateBtn = document.getElementById('locate-btn');
+  const mapTypeBtn = document.getElementById('map-type-btn');
 
   if (bottomRightContainer && locateBtn) {
     bottomRightContainer.appendChild(locateBtn);
   }
+  if (bottomRightContainer && mapTypeBtn) {
+    bottomRightContainer.appendChild(mapTypeBtn);
+  }
 }, 0);
 
-// Add OpenStreetMap tile layer
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+// Move the attribution text to bottom-left so it doesn't sit
+// under the zoom/locate buttons in the bottom-right corner
+map.attributionControl.setPosition('bottomleft');
+
+// Add OpenStreetMap tile layer (standard street view)
+const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
   maxZoom: 19,
-}).addTo(map);
+});
+
+// Satellite imagery layer, provided free by Esri (no API key required)
+const satelliteLayer = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+    maxZoom: 19,
+  }
+);
+
+// Street view is the default
+streetLayer.addTo(map);
+let isSatelliteView = false;
 
 // Show live coordinates as the mouse moves over the map
 const coordsDisplay = document.getElementById('coords');
@@ -172,6 +193,24 @@ filterToggleBtn.addEventListener('click', () => {
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#filter-panel')) {
     filterOptionsPanel.classList.remove('open');
+  }
+});
+
+// ---- Satellite / street view toggle ----
+
+const mapTypeToggleBtn = document.getElementById('map-type-btn');
+
+mapTypeToggleBtn.addEventListener('click', () => {
+  isSatelliteView = !isSatelliteView;
+
+  if (isSatelliteView) {
+    map.removeLayer(streetLayer);
+    map.addLayer(satelliteLayer);
+    mapTypeToggleBtn.textContent = 'Map';
+  } else {
+    map.removeLayer(satelliteLayer);
+    map.addLayer(streetLayer);
+    mapTypeToggleBtn.textContent = 'Satellite';
   }
 });
 
