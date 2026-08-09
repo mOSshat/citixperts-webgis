@@ -81,10 +81,142 @@ fetch('data/pois.geojson')
         feature._layer = layer;
       },
     }).addTo(map);
+
+    buildFilterPanel();
   })
   .catch((error) => {
     console.error('Error loading POI data:', error);
   });
+
+// ---- Filtering ----
+
+// Which categories are currently visible. Starts with everything checked.
+let activeCategories = new Set();
+
+function buildFilterPanel() {
+  const categories = [...new Set(allFeatures.map((f) => f.properties.category))].sort();
+  activeCategories = new Set(categories);
+
+  const filterOptions = document.getElementById('filter-options');
+  filterOptions.innerHTML = '';
+
+  categories.forEach((category) => {
+    const label = document.createElement('label');
+    label.className = 'filter-option';
+
+    const dot = document.createElement('span');
+    dot.className = 'filter-color-dot';
+    dot.style.background = categoryColors[category] || '#777';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = true;
+
+    const text = document.createElement('span');
+    text.className = 'filter-option-label';
+    text.textContent = category;
+
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) {
+        activeCategories.add(category);
+      } else {
+        activeCategories.delete(category);
+      }
+      applyFilters();
+    });
+
+    label.appendChild(dot);
+    label.appendChild(text);
+    label.appendChild(checkbox);
+    filterOptions.appendChild(label);
+  });
+}
+
+function applyFilters() {
+  allFeatures.forEach((feature) => {
+    const layer = feature._layer;
+    if (!layer) return;
+
+    const shouldShow = activeCategories.has(feature.properties.category);
+
+    if (shouldShow) {
+      if (!map.hasLayer(layer)) poiLayer.addLayer(layer);
+    } else {
+      if (map.hasLayer(layer)) poiLayer.removeLayer(layer);
+    }
+  });
+}
+
+// Toggle the filter dropdown open/closed
+const filterToggleBtn = document.getElementById('filter-toggle-btn');
+const filterOptionsPanel = document.getElementById('filter-options');
+
+filterToggleBtn.addEventListener('click', () => {
+  filterOptionsPanel.classList.toggle('open');
+});
+
+// Close the filter dropdown when clicking elsewhere
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#filter-panel')) {
+    filterOptionsPanel.classList.remove('open');
+  }
+});
+
+// ---- Geolocation ----
+
+const locateBtn = document.getElementById('locate-btn');
+let userLocationMarker = null;
+
+locateBtn.addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    alert('Geolocation is not supported by your browser.');
+    return;
+  }
+
+  locateBtn.classList.add('locating');
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      locateBtn.classList.remove('locating');
+
+      const { latitude, longitude } = position.coords;
+
+      // Remove any previous "you are here" marker before adding a new one
+      if (userLocationMarker) {
+        map.removeLayer(userLocationMarker);
+      }
+
+      // Custom marker: a pulsing halo with a solid dot in the center
+      const userIcon = L.divIcon({
+        className: '',
+        html: `
+          <div style="position: relative; width: 18px; height: 18px;">
+            <div class="user-location-pulse"></div>
+            <div class="user-location-dot"></div>
+          </div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+      });
+
+      userLocationMarker = L.marker([latitude, longitude], { icon: userIcon })
+        .addTo(map)
+        .bindPopup('You are here')
+        .openPopup();
+
+      map.setView([latitude, longitude], 13);
+    },
+    (error) => {
+      locateBtn.classList.remove('locating');
+
+      let message = 'Unable to retrieve your location.';
+      if (error.code === error.PERMISSION_DENIED) {
+        message = 'Location access was denied. Please enable it in your browser settings.';
+      }
+      alert(message);
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
 
 // ---- Fuzzy search helpers ----
 

@@ -32,7 +32,26 @@
     </div>
   </div>
 
+  <!-- Category filter panel -->
+  <div id="filter-panel">
+    <div id="filter-toggle-btn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M2 4H14M4.5 8H11.5M6.5 12H9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Filters
+    </div>
+    <div id="filter-options"></div>
+  </div>
+
   <div id="coords">Lat: --, Lng: --</div>
+
+  <!-- Geolocation button -->
+  <div id="locate-btn" title="Find my location">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
+      <path d="M9 1V4M9 14V17M1 9H4M14 9H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+  </div>
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
