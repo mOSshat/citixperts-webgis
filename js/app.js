@@ -1,6 +1,10 @@
 // Initialize the map, centered on Morocco
-// Coordinates roughly center the country (near Beni Mellal / central Morocco)
-const map = L.map('map').setView([31.7917, -7.0926], 6);
+// zoomControl is disabled here so we can re-add it in a position
+// that doesn't overlap the search bar (top-left)
+const map = L.map('map', { zoomControl: false }).setView([31.7917, -7.0926], 6);
+
+// Add zoom controls to the bottom-right, well clear of the top search bar
+L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 // Add OpenStreetMap tile layer
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -15,4 +19,148 @@ map.on('mousemove', (e) => {
   const lat = e.latlng.lat.toFixed(5);
   const lng = e.latlng.lng.toFixed(5);
   coordsDisplay.textContent = `Lat: ${lat}, Lng: ${lng}`;
+});
+
+// Keep a reference to all POI layers so we can search through them later
+let poiLayer;
+let allFeatures = [];
+
+// Load POIs from GeoJSON and add them to the map
+fetch('data/pois.geojson')
+  .then((response) => response.json())
+  .then((data) => {
+    allFeatures = data.features;
+
+    poiLayer = L.geoJSON(data, {
+      pointToLayer: (feature, latlng) => {
+        return L.circleMarker(latlng, {
+          radius: 8,
+          fillColor: feature.properties.category === 'Nature' ? '#2e8b57' : '#d9534f',
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.9,
+        });
+      },
+      onEachFeature: (feature, layer) => {
+        const { name, category, description } = feature.properties;
+        layer.bindPopup(`
+          <strong>${name}</strong><br>
+          <em>${category}</em><br>
+          ${description}
+        `);
+        feature._layer = layer;
+      },
+    }).addTo(map);
+  })
+  .catch((error) => {
+    console.error('Error loading POI data:', error);
+  });
+
+// ---- Fuzzy search helpers ----
+
+// Levenshtein distance: counts how many single-character edits
+// (insert/delete/replace) it takes to turn one string into another.
+// Lower distance = more similar. Used to catch typos.
+function levenshteinDistance(a, b) {
+  const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      if (a[i - 1] === b[j - 1]) {
+        matrix[i][j] = matrix[i - 1][j - 1];
+      } else {
+        matrix[i][j] = 1 + Math.min(
+          matrix[i - 1][j],     // deletion
+          matrix[i][j - 1],     // insertion
+          matrix[i - 1][j - 1]  // substitution
+        );
+      }
+    }
+  }
+  return matrix[a.length][b.length];
+}
+
+// Score how well a query matches a target string.
+// Returns a number where LOWER is a better match, or null if it's not a match at all.
+function fuzzyScore(query, target) {
+  const q = query.toLowerCase().trim();
+  const t = target.toLowerCase();
+
+  if (q.length === 0) return null;
+
+  // Best case: exact substring match (handles partial typing normally)
+  if (t.includes(q)) return 0;
+
+  // Otherwise, check each word in the target and see if the query is
+  // "close enough" to it (catches typos, e.g. "marakesh" -> "Marrakech")
+  const words = t.split(/\s+/);
+  let bestDistance = Infinity;
+
+  for (const word of words) {
+    const dist = levenshteinDistance(q, word.slice(0, q.length + 2));
+    if (dist < bestDistance) bestDistance = dist;
+  }
+
+  // Allow roughly 1 typo per 3 characters typed
+  const threshold = Math.max(1, Math.floor(q.length / 3));
+
+  return bestDistance <= threshold ? bestDistance + 1 : null;
+}
+
+// ---- Search functionality ----
+
+const searchInput = document.getElementById('search-input');
+const searchResults = document.getElementById('search-results');
+
+searchInput.addEventListener('input', () => {
+  const query = searchInput.value.trim();
+  searchResults.innerHTML = '';
+
+  if (query.length === 0) {
+    searchResults.style.display = 'none';
+    return;
+  }
+
+  // Score every POI, keep the ones that are a reasonable match,
+  // and sort so the closest matches appear first
+  const scored = allFeatures
+    .map((feature) => ({
+      feature,
+      score: fuzzyScore(query, feature.properties.name),
+    }))
+    .filter((entry) => entry.score !== null)
+    .sort((a, b) => a.score - b.score);
+
+  if (scored.length === 0) {
+    searchResults.style.display = 'none';
+    return;
+  }
+
+  scored.forEach(({ feature }) => {
+    const item = document.createElement('div');
+    item.className = 'search-result-item';
+    item.textContent = `${feature.properties.name} (${feature.properties.category})`;
+
+    item.addEventListener('click', () => {
+      const [lng, lat] = feature.geometry.coordinates;
+      map.setView([lat, lng], 10);
+      feature._layer.openPopup();
+
+      searchResults.style.display = 'none';
+      searchInput.value = feature.properties.name;
+    });
+
+    searchResults.appendChild(item);
+  });
+
+  searchResults.style.display = 'block';
+});
+
+// Hide results dropdown when clicking elsewhere on the page
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#search-container')) {
+    searchResults.style.display = 'none';
+  }
 });

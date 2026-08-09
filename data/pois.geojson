@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Hassan II Mosque",
+        "category": "Landmark",
+        "description": "One of the largest mosques in the world, located in Casablanca."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-7.6327, 33.6086]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Jemaa el-Fnaa",
+        "category": "Landmark",
+        "description": "Famous square and marketplace in Marrakech's medina."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-7.9889, 31.6258]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chefchaouen Medina",
+        "category": "Landmark",
+        "description": "The iconic blue-washed old town in the Rif Mountains."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-5.2636, 35.1714]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fes El Bali",
+        "category": "Landmark",
+        "description": "UNESCO World Heritage medina, one of the oldest in the world."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-4.9998, 34.0669]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Rabat Kasbah of the Udayas",
+        "category": "Landmark",
+        "description": "Historic fortress and gardens overlooking the Bou Regreg river."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-6.8361, 34.0308]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Agadir Beach",
+        "category": "Nature",
+        "description": "Popular beach destination on Morocco's Atlantic coast."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-9.5981, 30.4278]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Todra Gorge",
+        "category": "Nature",
+        "description": "Dramatic canyon popular for hiking and climbing."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-5.5809, 31.5883]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Essaouira Port",
+        "category": "Nature",
+        "description": "Historic fishing port and coastal medina town."
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-9.7595, 31.5085]
+      }
+    }
+  ]
+}

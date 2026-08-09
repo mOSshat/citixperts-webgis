@@ -17,6 +17,21 @@
 
   <div id="map"></div>
 
+  <!-- Top bar: title + search, spans full width so nothing overlaps zoom controls -->
+  <div id="top-bar">
+    <div id="app-title">Citi<span>Xperts</span></div>
+
+    <div id="search-container">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Search a place..."
+        autocomplete="off"
+      />
+      <div id="search-results"></div>
+    </div>
+  </div>
+
   <div id="coords">Lat: --, Lng: --</div>
 
   <!-- Leaflet JS -->
