@@ -166,6 +166,15 @@ function buildFilterPanel() {
   });
 }
 
+// Collapsible filter section: tapping the "Filters" label + chevron
+// toggles the chip list, keeping "Clear all" as its own click target.
+const sidebarFilters = document.getElementById('sidebar-filters');
+const filterToggle = document.getElementById('filter-toggle');
+
+filterToggle.addEventListener('click', () => {
+  sidebarFilters.classList.toggle('collapsed');
+});
+
 document.getElementById('filter-clear-btn').addEventListener('click', () => {
   const categories = [...new Set(allFeatures.map((f) => f.properties.category))];
   activeCategories = new Set(categories);
