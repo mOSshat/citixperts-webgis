@@ -45,6 +45,15 @@ map.on('mousemove', (e) => {
 let poiLayer;
 let allFeatures = [];
 
+// Color assigned to each POI category (used for markers and, later, filters)
+const categoryColors = {
+  Landmark: '#d9534f',
+  Nature: '#2e8b57',
+  Religious: '#8e5fd9',
+  Museum: '#e6a817',
+  Market: '#3b82c4',
+};
+
 // Load POIs from GeoJSON and add them to the map
 fetch('data/pois.geojson')
   .then((response) => response.json())
@@ -55,7 +64,7 @@ fetch('data/pois.geojson')
       pointToLayer: (feature, latlng) => {
         return L.circleMarker(latlng, {
           radius: 8,
-          fillColor: feature.properties.category === 'Nature' ? '#2e8b57' : '#d9534f',
+          fillColor: categoryColors[feature.properties.category] || '#777',
           color: '#ffffff',
           weight: 2,
           opacity: 1,
