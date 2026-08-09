@@ -115,16 +115,31 @@ html, body {
 }
 
 .leaflet-control-zoom {
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
   border: none !important;
 }
 
 .leaflet-control-zoom a {
-  width: 34px !important;
-  height: 34px !important;
-  line-height: 34px !important;
+  width: 38px !important;
+  height: 38px !important;
+  line-height: 38px !important;
+  background: #ffffff !important;
+  color: #333 !important;
+  font-size: 20px !important;
+  font-weight: 400 !important;
+  border: none !important;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #d9534f !important;
+  color: #ffffff !important;
+}
+
+.leaflet-control-zoom-in {
+  border-bottom: 1px solid #eee !important;
 }
 
 /* ---- Popup styling ---- */
