@@ -130,21 +130,37 @@ function fuzzyScore(query, target) {
 }
 
 // ---- Search functionality ----
+// Searches two sources at once:
+// 1. Your local POIs (fast, fuzzy/typo-tolerant match)
+// 2. OpenStreetMap's Nominatim geocoder (finds ANY place in the world)
 
 const searchInput = document.getElementById('search-input');
 const searchResults = document.getElementById('search-results');
 
+let searchDebounceTimer = null;
+let currentSearchToken = 0; // used to ignore stale/late API responses
+
 searchInput.addEventListener('input', () => {
   const query = searchInput.value.trim();
-  searchResults.innerHTML = '';
+
+  clearTimeout(searchDebounceTimer);
 
   if (query.length === 0) {
     searchResults.style.display = 'none';
+    searchResults.innerHTML = '';
     return;
   }
 
-  // Score every POI, keep the ones that are a reasonable match,
-  // and sort so the closest matches appear first
+  // Show local POI matches immediately (no need to wait on the network)
+  renderLocalMatches(query);
+
+  // Debounce the network geocoding call so we don't hit the API on every keystroke
+  searchDebounceTimer = setTimeout(() => {
+    searchAnyLocation(query);
+  }, 400);
+});
+
+function renderLocalMatches(query) {
   const scored = allFeatures
     .map((feature) => ({
       feature,
@@ -153,30 +169,72 @@ searchInput.addEventListener('input', () => {
     .filter((entry) => entry.score !== null)
     .sort((a, b) => a.score - b.score);
 
-  if (scored.length === 0) {
-    searchResults.style.display = 'none';
-    return;
-  }
+  searchResults.innerHTML = '';
 
   scored.forEach(({ feature }) => {
     const item = document.createElement('div');
     item.className = 'search-result-item';
-    item.textContent = `${feature.properties.name} (${feature.properties.category})`;
+    item.innerHTML = `${feature.properties.name} <span class="result-tag">POI</span>`;
 
     item.addEventListener('click', () => {
       const [lng, lat] = feature.geometry.coordinates;
       map.setView([lat, lng], 10);
       feature._layer.openPopup();
-
-      searchResults.style.display = 'none';
-      searchInput.value = feature.properties.name;
+      closeSearchResults(feature.properties.name);
     });
 
     searchResults.appendChild(item);
   });
 
-  searchResults.style.display = 'block';
-});
+  searchResults.style.display = searchResults.children.length > 0 ? 'block' : 'none';
+}
+
+function searchAnyLocation(query) {
+  const token = ++currentSearchToken;
+
+  // Nominatim: OpenStreetMap's free geocoding service, finds any named place
+  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`;
+
+  fetch(url, {
+    headers: { 'Accept-Language': 'en' },
+  })
+    .then((response) => response.json())
+    .then((results) => {
+      // If the user kept typing after this request was sent, ignore the result
+      if (token !== currentSearchToken) return;
+
+      results.forEach((place) => {
+        const item = document.createElement('div');
+        item.className = 'search-result-item';
+        item.innerHTML = `${place.display_name} <span class="result-tag result-tag-place">Place</span>`;
+
+        item.addEventListener('click', () => {
+          const lat = parseFloat(place.lat);
+          const lng = parseFloat(place.lon);
+          map.setView([lat, lng], 13);
+
+          L.popup()
+            .setLatLng([lat, lng])
+            .setContent(`<strong>${place.display_name}</strong>`)
+            .openOn(map);
+
+          closeSearchResults(place.display_name);
+        });
+
+        searchResults.appendChild(item);
+      });
+
+      searchResults.style.display = searchResults.children.length > 0 ? 'block' : 'none';
+    })
+    .catch((error) => {
+      console.error('Geocoding error:', error);
+    });
+}
+
+function closeSearchResults(selectedName) {
+  searchResults.style.display = 'none';
+  searchInput.value = selectedName;
+}
 
 // Hide results dropdown when clicking elsewhere on the page
 document.addEventListener('click', (e) => {
