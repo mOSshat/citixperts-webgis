@@ -17,7 +17,7 @@
 
   <div id="map"></div>
 
-  <!-- Top bar: title + search + filters, spans full width -->
+  <!-- Top bar: title + search, spans full width -->
   <div id="top-bar">
     <div id="app-title">Citi<span>Xperts</span></div>
 
@@ -29,17 +29,6 @@
         autocomplete="off"
       />
       <div id="search-results"></div>
-    </div>
-
-    <!-- Category filter panel -->
-    <div id="filter-panel">
-      <div id="filter-toggle-btn">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M2 4H14M4.5 8H11.5M6.5 12H9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-        Filters
-      </div>
-      <div id="filter-options"></div>
     </div>
   </div>
 
@@ -56,6 +45,16 @@
         </svg>
       </div>
     </div>
+
+    <!-- Category filter chips -->
+    <div id="sidebar-filters">
+      <div id="sidebar-filters-header">
+        <span>Filters</span>
+        <span id="filter-clear-btn">Clear all</span>
+      </div>
+      <div id="filter-chips"></div>
+    </div>
+
     <div id="sidebar-count"></div>
     <div id="sidebar-list"></div>
   </div>

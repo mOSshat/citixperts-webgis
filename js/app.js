@@ -132,27 +132,29 @@ function buildFilterPanel() {
   const categories = [...new Set(allFeatures.map((f) => f.properties.category))].sort();
   activeCategories = new Set(categories);
 
-  const filterOptions = document.getElementById('filter-options');
-  filterOptions.innerHTML = '';
+  const filterChips = document.getElementById('filter-chips');
+  filterChips.innerHTML = '';
 
   categories.forEach((category) => {
-    const label = document.createElement('label');
-    label.className = 'filter-option';
+    const chip = document.createElement('div');
+    chip.className = 'filter-chip active';
+    chip.style.color = categoryColors[category] || '#777';
 
     const dot = document.createElement('span');
-    dot.className = 'filter-color-dot';
+    dot.className = 'filter-chip-dot';
     dot.style.background = categoryColors[category] || '#777';
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = true;
+    const label = document.createElement('span');
+    label.textContent = category;
+    label.style.color = '#222';
 
-    const text = document.createElement('span');
-    text.className = 'filter-option-label';
-    text.textContent = category;
+    chip.appendChild(dot);
+    chip.appendChild(label);
 
-    checkbox.addEventListener('change', () => {
-      if (checkbox.checked) {
+    chip.addEventListener('click', () => {
+      const isActive = chip.classList.toggle('active');
+
+      if (isActive) {
         activeCategories.add(category);
       } else {
         activeCategories.delete(category);
@@ -160,12 +162,20 @@ function buildFilterPanel() {
       applyFilters();
     });
 
-    label.appendChild(dot);
-    label.appendChild(text);
-    label.appendChild(checkbox);
-    filterOptions.appendChild(label);
+    filterChips.appendChild(chip);
   });
 }
+
+document.getElementById('filter-clear-btn').addEventListener('click', () => {
+  const categories = [...new Set(allFeatures.map((f) => f.properties.category))];
+  activeCategories = new Set(categories);
+
+  document.querySelectorAll('.filter-chip').forEach((chip) => {
+    chip.classList.add('active');
+  });
+
+  applyFilters();
+});
 
 function applyFilters() {
   allFeatures.forEach((feature) => {
@@ -184,21 +194,6 @@ function applyFilters() {
   // Keep the sidebar list in sync with whatever categories are active
   renderSidebarList();
 }
-
-// Toggle the filter dropdown open/closed
-const filterToggleBtn = document.getElementById('filter-toggle-btn');
-const filterOptionsPanel = document.getElementById('filter-options');
-
-filterToggleBtn.addEventListener('click', () => {
-  filterOptionsPanel.classList.toggle('open');
-});
-
-// Close the filter dropdown when clicking elsewhere
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('#filter-panel')) {
-    filterOptionsPanel.classList.remove('open');
-  }
-});
 
 // ---- Sidebar: full list of places ----
 
