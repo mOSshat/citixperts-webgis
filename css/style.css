@@ -199,12 +199,19 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Geolocation button ---- */
+/* ---- Zoom control + locate button share Leaflet's own bottom-right
+   container, so they're automatically aligned to the same edge and
+   evenly spaced via `gap` instead of guessed pixel offsets ---- */
+.leaflet-bottom.leaflet-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+  margin-right: 14px;
+}
+
 #locate-btn {
-  position: absolute;
-  bottom: 108px;
-  right: 14px;
-  z-index: 1000;
   width: 38px;
   height: 38px;
   background: #ffffff;
@@ -221,6 +228,11 @@ html, body {
 #locate-btn:hover {
   background: #d9534f;
   color: #ffffff;
+}
+
+#locate-btn:focus,
+#locate-btn:focus-visible {
+  outline: none;
 }
 
 #locate-btn.locating {
@@ -259,13 +271,9 @@ html, body {
   100% { transform: scale(2.2); opacity: 0; }
 }
 
-/* ---- Zoom control, bottom-right, clear of the top bar entirely ---- */
-.leaflet-bottom.leaflet-right {
-  margin-bottom: 14px;
-  margin-right: 14px;
-}
-
+/* ---- Zoom control appearance ---- */
 .leaflet-control-zoom {
+  margin: 0 !important;
   border-radius: 20px !important;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;

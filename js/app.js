@@ -6,7 +6,10 @@ const map = L.map('map', { zoomControl: false }).setView([31.7917, -7.0926], 6);
 // Add zoom controls to the bottom-right, well clear of the top search bar
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-// Swap the default +/- text glyphs for softer, rounded SVG icons
+// Swap the default +/- text glyphs for softer, rounded SVG icons,
+// and move the locate button into the same Leaflet control container
+// as the zoom buttons so they stay perfectly aligned and evenly spaced
+// (instead of positioning both separately with guessed pixel values)
 setTimeout(() => {
   const zoomInBtn = document.querySelector('.leaflet-control-zoom-in');
   const zoomOutBtn = document.querySelector('.leaflet-control-zoom-out');
@@ -23,6 +26,16 @@ setTimeout(() => {
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
         <path d="M2.5 8H13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
       </svg>`;
+  }
+
+  // Leaflet already manages a bottom-right container for its own controls.
+  // Moving our locate button into it means both share the same right edge
+  // and consistent spacing, with no manual pixel math needed.
+  const bottomRightContainer = document.querySelector('.leaflet-bottom.leaflet-right');
+  const locateBtn = document.getElementById('locate-btn');
+
+  if (bottomRightContainer && locateBtn) {
+    bottomRightContainer.appendChild(locateBtn);
   }
 }, 0);
 
