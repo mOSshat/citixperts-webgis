@@ -117,6 +117,7 @@ fetch('data/pois.geojson')
     }).addTo(map);
 
     buildFilterPanel();
+    buildSidebar();
   })
   .catch((error) => {
     console.error('Error loading POI data:', error);
@@ -179,6 +180,9 @@ function applyFilters() {
       if (map.hasLayer(layer)) poiLayer.removeLayer(layer);
     }
   });
+
+  // Keep the sidebar list in sync with whatever categories are active
+  renderSidebarList();
 }
 
 // Toggle the filter dropdown open/closed
@@ -194,6 +198,72 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('#filter-panel')) {
     filterOptionsPanel.classList.remove('open');
   }
+});
+
+// ---- Sidebar: full list of places ----
+
+const sidebar = document.getElementById('sidebar');
+const sidebarList = document.getElementById('sidebar-list');
+const sidebarCount = document.getElementById('sidebar-count');
+const sidebarCloseBtn = document.getElementById('sidebar-close-btn');
+const sidebarOpenBtn = document.getElementById('sidebar-open-btn');
+
+function buildSidebar() {
+  renderSidebarList();
+}
+
+function renderSidebarList() {
+  // Only show places that match the currently active filters,
+  // so the sidebar always reflects what's actually visible on the map
+  const visibleFeatures = allFeatures.filter((f) =>
+    activeCategories.has(f.properties.category)
+  );
+
+  sidebarCount.textContent = `${visibleFeatures.length} place${visibleFeatures.length === 1 ? '' : 's'} found`;
+  sidebarList.innerHTML = '';
+
+  visibleFeatures.forEach((feature) => {
+    const item = document.createElement('div');
+    item.className = 'sidebar-item';
+
+    const dot = document.createElement('span');
+    dot.className = 'sidebar-item-dot';
+    dot.style.background = categoryColors[feature.properties.category] || '#777';
+
+    const text = document.createElement('div');
+    text.className = 'sidebar-item-text';
+    text.innerHTML = `
+      <div class="sidebar-item-name">${feature.properties.name}</div>
+      <div class="sidebar-item-category">${feature.properties.category}</div>
+    `;
+
+    item.appendChild(dot);
+    item.appendChild(text);
+
+    item.addEventListener('click', () => {
+      const [lng, lat] = feature.geometry.coordinates;
+      map.setView([lat, lng], 10);
+      feature._layer.openPopup();
+
+      // Highlight the selected item
+      document.querySelectorAll('.sidebar-item.active').forEach((el) =>
+        el.classList.remove('active')
+      );
+      item.classList.add('active');
+    });
+
+    sidebarList.appendChild(item);
+  });
+}
+
+sidebarCloseBtn.addEventListener('click', () => {
+  sidebar.classList.add('hidden');
+  sidebarOpenBtn.classList.add('visible');
+});
+
+sidebarOpenBtn.addEventListener('click', () => {
+  sidebar.classList.remove('hidden');
+  sidebarOpenBtn.classList.remove('visible');
 });
 
 // ---- Satellite / street view toggle ----

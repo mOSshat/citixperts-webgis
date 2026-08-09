@@ -17,7 +17,7 @@
 
   <div id="map"></div>
 
-  <!-- Top bar: title + search, spans full width so nothing overlaps zoom controls -->
+  <!-- Top bar: title + search + filters, spans full width -->
   <div id="top-bar">
     <div id="app-title">Citi<span>Xperts</span></div>
 
@@ -30,17 +30,44 @@
       />
       <div id="search-results"></div>
     </div>
+
+    <!-- Category filter panel -->
+    <div id="filter-panel">
+      <div id="filter-toggle-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 4H14M4.5 8H11.5M6.5 12H9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Filters
+      </div>
+      <div id="filter-options"></div>
+    </div>
   </div>
 
-  <!-- Category filter panel -->
-  <div id="filter-panel">
-    <div id="filter-toggle-btn">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <path d="M2 4H14M4.5 8H11.5M6.5 12H9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-      Filters
+  <!-- Places sidebar -->
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <div>
+        <div id="sidebar-title">Explore Places</div>
+        <div id="sidebar-subtitle">Discover Morocco's landmarks and nature</div>
+      </div>
+      <div id="sidebar-close-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
     </div>
-    <div id="filter-options"></div>
+    <div id="sidebar-count"></div>
+    <div id="sidebar-list"></div>
+  </div>
+
+  <!-- Reopens the sidebar when it's closed -->
+  <div id="sidebar-open-btn" title="Show places list">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <rect x="2" y="3" width="12" height="2" rx="1" fill="currentColor"/>
+      <rect x="2" y="7" width="12" height="2" rx="1" fill="currentColor"/>
+      <rect x="2" y="11" width="12" height="2" rx="1" fill="currentColor"/>
+    </svg>
+    Places
   </div>
 
   <div id="coords">Lat: --, Lng: --</div>
