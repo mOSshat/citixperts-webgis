@@ -6,6 +6,26 @@ const map = L.map('map', { zoomControl: false }).setView([31.7917, -7.0926], 6);
 // Add zoom controls to the bottom-right, well clear of the top search bar
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
+// Swap the default +/- text glyphs for softer, rounded SVG icons
+setTimeout(() => {
+  const zoomInBtn = document.querySelector('.leaflet-control-zoom-in');
+  const zoomOutBtn = document.querySelector('.leaflet-control-zoom-out');
+
+  if (zoomInBtn) {
+    zoomInBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  if (zoomOutBtn) {
+    zoomOutBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M2.5 8H13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
+  }
+}, 0);
+
 // Add OpenStreetMap tile layer
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
