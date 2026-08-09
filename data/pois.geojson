@@ -5,13 +5,19 @@
       "type": "Feature",
       "properties": {
         "name": "Hassan II Mosque",
-        "category": "Landmark",
+        "category": "Religious",
         "description": "One of the largest mosques in the world, located in Casablanca."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-7.6327, 33.6086]
-      }
+      "geometry": { "type": "Point", "coordinates": [-7.6327, 33.6086] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Koutoubia Mosque",
+        "category": "Religious",
+        "description": "The largest mosque in Marrakech, famous for its 77m minaret."
+      },
+      "geometry": { "type": "Point", "coordinates": [-7.9934, 31.6238] }
     },
     {
       "type": "Feature",
@@ -20,10 +26,7 @@
         "category": "Landmark",
         "description": "Famous square and marketplace in Marrakech's medina."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-7.9889, 31.6258]
-      }
+      "geometry": { "type": "Point", "coordinates": [-7.9889, 31.6258] }
     },
     {
       "type": "Feature",
@@ -32,10 +35,7 @@
         "category": "Landmark",
         "description": "The iconic blue-washed old town in the Rif Mountains."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-5.2636, 35.1714]
-      }
+      "geometry": { "type": "Point", "coordinates": [-5.2636, 35.1714] }
     },
     {
       "type": "Feature",
@@ -44,10 +44,7 @@
         "category": "Landmark",
         "description": "UNESCO World Heritage medina, one of the oldest in the world."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-4.9998, 34.0669]
-      }
+      "geometry": { "type": "Point", "coordinates": [-4.9998, 34.0669] }
     },
     {
       "type": "Feature",
@@ -56,10 +53,43 @@
         "category": "Landmark",
         "description": "Historic fortress and gardens overlooking the Bou Regreg river."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-6.8361, 34.0308]
-      }
+      "geometry": { "type": "Point", "coordinates": [-6.8361, 34.0308] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ait Benhaddou",
+        "category": "Landmark",
+        "description": "UNESCO-listed fortified village (ksar), famous as a film location."
+      },
+      "geometry": { "type": "Point", "coordinates": [-7.1314, 31.0472] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Volubilis",
+        "category": "Landmark",
+        "description": "Ruins of an ancient Roman city near Meknes."
+      },
+      "geometry": { "type": "Point", "coordinates": [-5.5547, 34.0742] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bahia Palace",
+        "category": "Landmark",
+        "description": "19th-century palace known for its ornate courtyards and gardens."
+      },
+      "geometry": { "type": "Point", "coordinates": [-7.9836, 31.6216] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tangier Kasbah",
+        "category": "Landmark",
+        "description": "Historic hilltop fortress overlooking the Strait of Gibraltar."
+      },
+      "geometry": { "type": "Point", "coordinates": [-5.8137, 35.7873] }
     },
     {
       "type": "Feature",
@@ -68,10 +98,7 @@
         "category": "Nature",
         "description": "Popular beach destination on Morocco's Atlantic coast."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-9.5981, 30.4278]
-      }
+      "geometry": { "type": "Point", "coordinates": [-9.5981, 30.4278] }
     },
     {
       "type": "Feature",
@@ -80,10 +107,7 @@
         "category": "Nature",
         "description": "Dramatic canyon popular for hiking and climbing."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-5.5809, 31.5883]
-      }
+      "geometry": { "type": "Point", "coordinates": [-5.5809, 31.5883] }
     },
     {
       "type": "Feature",
@@ -92,10 +116,124 @@
         "category": "Nature",
         "description": "Historic fishing port and coastal medina town."
       },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [-9.7595, 31.5085]
-      }
+      "geometry": { "type": "Point", "coordinates": [-9.7595, 31.5085] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ouzoud Falls",
+        "category": "Nature",
+        "description": "Morocco's tallest waterfalls, near the Middle Atlas mountains."
+      },
+      "geometry": { "type": "Point", "coordinates": [-6.7167, 32.0056] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Merzouga Dunes",
+        "category": "Nature",
+        "description": "Golden sand dunes of the Sahara, popular for desert camps."
+      },
+      "geometry": { "type": "Point", "coordinates": [-4.0134, 31.0801] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Legzira Beach",
+        "category": "Nature",
+        "description": "Beach known for its natural stone arches along the Atlantic coast."
+      },
+      "geometry": { "type": "Point", "coordinates": [-10.1667, 29.9667] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Majorelle Garden",
+        "category": "Nature",
+        "description": "Botanical garden in Marrakech famous for its vivid blue accents."
+      },
+      "geometry": { "type": "Point", "coordinates": [-8.0031, 31.6423] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dar Batha Museum",
+        "category": "Museum",
+        "description": "Museum of Moroccan arts and crafts in a 19th-century palace, Fes."
+      },
+      "geometry": { "type": "Point", "coordinates": [-5.0021, 34.0625] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Marrakech Museum",
+        "category": "Museum",
+        "description": "Museum of Moroccan art housed in the restored Dar Mnebhi Palace."
+      },
+      "geometry": { "type": "Point", "coordinates": [-7.9853, 31.6304] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Souk Semmarine",
+        "category": "Market",
+        "description": "One of the main covered souks in Marrakech's medina."
+      },
+      "geometry": { "type": "Point", "coordinates": [-7.9878, 31.6288] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Dakhla Lagoon",
+        "category": "Nature",
+        "description": "Turquoise lagoon on the Atlantic coast, popular for kitesurfing."
+      },
+      "geometry": { "type": "Point", "coordinates": [-15.9350, 23.6848] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Laayoune",
+        "category": "Landmark",
+        "description": "The largest city in the Western Sahara region of Morocco."
+      },
+      "geometry": { "type": "Point", "coordinates": [-13.2033, 27.1418] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sidi Ifni",
+        "category": "Nature",
+        "description": "Coastal town known for its Spanish colonial architecture and beaches."
+      },
+      "geometry": { "type": "Point", "coordinates": [-10.1728, 29.3797] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Guelmim Camel Market",
+        "category": "Market",
+        "description": "Traditional camel market, historically a gateway to the Sahara."
+      },
+      "geometry": { "type": "Point", "coordinates": [-10.0574, 28.9862] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tan-Tan",
+        "category": "Landmark",
+        "description": "Southern town known for its annual Moussem cultural festival."
+      },
+      "geometry": { "type": "Point", "coordinates": [-11.1000, 28.4381] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Boujdour Lighthouse",
+        "category": "Landmark",
+        "description": "Historic lighthouse on the Atlantic coast of southern Morocco."
+      },
+      "geometry": { "type": "Point", "coordinates": [-14.4864, 26.1275] }
     }
   ]
 }
