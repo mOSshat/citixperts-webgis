@@ -36,39 +36,45 @@
     </div>
   </div>
 
-  <!-- Places sidebar -->
+  <!-- Places sidebar: expandable panel + a single floating toggle -->
   <div id="sidebar">
-    <div id="sidebar-header">
-      <div>
-        <div id="sidebar-title">Explore Places</div>
-        <div id="sidebar-subtitle">Discover Morocco's landmarks and nature</div>
-      </div>
-      <div id="sidebar-close-btn">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-      </div>
+
+    <!-- The only chrome that survives a collapse -->
+    <div id="sidebar-toggle-btn" title="Toggle sidebar" data-tooltip="Expand sidebar">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
     </div>
 
-    <!-- Category filter chips -->
-    <div id="sidebar-filters">
-      <div id="sidebar-filters-header">
-        <div id="filter-toggle">
-          <span>Filters</span>
-          <svg id="filter-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none">
-            <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+    <!-- Content: fades away when the sidebar is collapsed -->
+    <div id="sidebar-content">
+      <div id="sidebar-header">
+        <div>
+          <div id="sidebar-title">Explore Places</div>
+          <div id="sidebar-subtitle">Discover Morocco's landmarks and nature</div>
         </div>
-        <span id="filter-clear-btn">Clear all</span>
       </div>
-      <div id="filter-chips"></div>
-    </div>
 
-    <div id="sidebar-count"></div>
-    <div id="sidebar-list"></div>
+      <!-- Category filter chips -->
+      <div id="sidebar-filters">
+        <div id="sidebar-filters-header">
+          <div id="filter-toggle">
+            <span>Filters</span>
+            <svg id="filter-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span id="filter-clear-btn">Clear all</span>
+        </div>
+        <div id="filter-chips"></div>
+      </div>
+
+      <div id="sidebar-count"></div>
+      <div id="sidebar-list"></div>
+    </div>
   </div>
 
-  <!-- Reopens the sidebar when it's closed -->
+  <!-- Mobile-only: reopens the bottom-sheet sidebar once it's been swiped away -->
   <div id="sidebar-open-btn" title="Show places list">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <rect x="2" y="3" width="12" height="2" rx="1" fill="currentColor"/>
@@ -82,14 +88,39 @@
 
   <!-- Geolocation button -->
   <div id="locate-btn" title="Find my location">
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-      <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
-      <path d="M9 1V4M9 14V17M1 9H4M14 9H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+      <path d="M21.5 2.5L2.9 9.8L9.1 12.6L11.9 18.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M21.5 2.5L9.1 12.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </div>
 
-  <!-- Satellite / street view toggle -->
-  <div id="map-type-btn" title="Toggle satellite view">Satellite</div>
+  <!-- Satellite / street view toggle. The thumbnails are inline stylised
+       art, not live tiles — a real tile per pan was costing more than it
+       was worth. Whichever one shows is the layer you'd switch to. -->
+  <div id="map-type-btn" title="Switch to satellite view">
+    <span class="map-type-thumb" id="thumb-satellite" aria-hidden="true">
+      <svg viewBox="0 0 58 58" preserveAspectRatio="xMidYMid slice">
+        <rect width="58" height="58" fill="#35502f"/>
+        <path d="M0 0h58v17c-9 5-17 0-27 4S9 16 0 20z" fill="#45633a"/>
+        <path d="M34 0h24v58H34z" fill="#7a6b3c" opacity=".5"/>
+        <ellipse cx="15" cy="43" rx="15" ry="9" fill="#2b452a"/>
+        <ellipse cx="46" cy="11" rx="7" ry="4" fill="#8d7c46" opacity=".65"/>
+        <path d="M-1 27c11-4 17 5 28 1s17-7 32-1" stroke="#4e93b8" stroke-width="3.4" fill="none"/>
+      </svg>
+    </span>
+    <span class="map-type-thumb" id="thumb-street" aria-hidden="true">
+      <svg viewBox="0 0 58 58" preserveAspectRatio="xMidYMid slice">
+        <rect width="58" height="58" fill="#f1eadd"/>
+        <path d="M0 34h58v24H0z" fill="#e3ecd4"/>
+        <path d="M43 0c4 12-2 20 3 30s1 20 5 28h7V0z" fill="#c9dded"/>
+        <path d="M-1 19h60" stroke="#ffffff" stroke-width="4"/>
+        <path d="M21 -1v60" stroke="#ffffff" stroke-width="4"/>
+        <path d="M37 -1v60" stroke="#ffffff" stroke-width="2.4"/>
+        <path d="M-1 41h60" stroke="#f3c268" stroke-width="3.4"/>
+      </svg>
+    </span>
+    <span id="map-type-label">Satellite</span>
+  </div>
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

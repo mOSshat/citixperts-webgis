@@ -12,10 +12,18 @@
   --navbar-height-mobile: 148px;
   --accent: #ff6b62;
 
+  --sidebar-width-expanded: 380px;
+  --sidebar-width-collapsed: 54px;
+
   /* Dark glass surface used by the sidebar, mirrors the top bar's palette */
   --sidebar-bg-top: rgba(9, 24, 38, 0.86);
   --sidebar-bg-bottom: rgba(14, 34, 50, 0.80);
   --sidebar-border: rgba(255, 255, 255, 0.12);
+
+  /* Glass base shared by the map controls, and the white wash they take
+     on hover. Kept as vars so locate + zoom can't drift apart. */
+  --control-glass: rgba(9, 24, 38, 0.72);
+  --control-hover-wash: rgba(255, 255, 255, 0.16);
 }
 
 html, body {
@@ -27,10 +35,46 @@ html, body {
   transition: background 0.2s ease;
 }
 
+/* Always full-bleed. The sidebar floats over the map rather than pushing
+   it, so opening or closing the panel never re-frames what you're looking
+   at — the same tiles stay under the same pixels. */
 #map {
   height: 100vh;
   width: 100%;
   background: #dce3e8;
+}
+
+/* Leaflet's bottom-left stack (attribution) and the coordinate readout sit
+   above the sidebar in z-order, so slide them clear of the open panel
+   instead of letting it bury them */
+#coords {
+  left: calc(var(--sidebar-width-expanded) + 14px);
+  transition: left 300ms ease;
+}
+
+.leaflet-bottom.leaflet-left {
+  left: var(--sidebar-width-expanded);
+  transition: left 300ms ease;
+}
+
+body.sidebar-collapsed #coords {
+  left: 14px;
+}
+
+body.sidebar-collapsed .leaflet-bottom.leaflet-left {
+  left: 0;
+}
+
+/* Bottom sheet on mobile: it covers the bottom edge whatever we do, so
+   there's nothing to dodge horizontally */
+@media (max-width: 768px) {
+  #coords {
+    left: 14px;
+  }
+
+  .leaflet-bottom.leaflet-left {
+    left: 0;
+  }
 }
 
 /* ---- Top bar: holds title + search + actions, full width ---- */
@@ -50,9 +94,11 @@ html, body {
   background:
     linear-gradient(180deg, rgba(7, 21, 34, 0.82) 0%, rgba(16, 40, 58, 0.72) 100%);
 
-  /* Frosted glass effect */
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  /* Frosted glass. Blur cost scales with radius and this sits over a live
+     map, so the radius is kept modest and saturate() dropped — at this
+     backdrop opacity neither is really visible, but both cost every frame. */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 
   /* Faint edge + inner highlight/shadow for depth */
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -287,12 +333,17 @@ html, body {
   top: var(--navbar-height);
   left: 0;
   bottom: 0;
-  width: 380px;
+  width: var(--sidebar-width-expanded);
   z-index: 999;
 
   background: linear-gradient(180deg, var(--sidebar-bg-top) 0%, var(--sidebar-bg-bottom) 100%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+
+  /* This panel floats over a live map, so every pan re-blurs whatever is
+     behind it. A 20px radius across 380px was the single biggest cost in
+     a pan frame; the surface is ~85% opaque anyway, so 12px reads the same. */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+
   border-right: 1px solid var(--sidebar-border);
   border-top: 1px solid var(--sidebar-border);
 
@@ -304,14 +355,122 @@ html, body {
     8px 0 30px rgba(0, 8, 16, 0.35);
 
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   overflow: hidden;
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  transition: width 300ms ease, background 300ms ease, box-shadow 300ms ease,
+    border-color 300ms ease;
 }
 
-#sidebar.hidden {
-  transform: translateX(-100%);
-  opacity: 0.6;
+/* Collapsed: shrinks to just enough room for the floating toggle */
+#sidebar.collapsed {
+  width: var(--sidebar-width-collapsed);
+}
+
+/* ---- Toggle: the only control that survives a collapse. It floats in the
+   panel's top corner rather than living in a full-height icon rail, so
+   collapsing leaves one small button over the map instead of a dark bar ---- */
+#sidebar-toggle-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.2s ease;
+}
+
+#sidebar-toggle-btn svg {
+  transition: transform 0.25s ease;
+}
+
+#sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* Collapsed on desktop: the panel itself dissolves — no glass, no border,
+   no shadow, no pointer capture — leaving only a dimmed toggle on the map */
+@media (min-width: 769px) {
+  #sidebar.collapsed {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: transparent;
+    box-shadow: none;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  #sidebar.collapsed #sidebar-toggle-btn {
+    pointer-events: auto;
+    left: 12px;
+    right: auto;
+    opacity: 0.6;
+
+    /* Needs its own backdrop now that the panel behind it is gone */
+    background: rgba(9, 24, 38, 0.75);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 10px rgba(0, 8, 16, 0.3);
+  }
+
+  #sidebar.collapsed #sidebar-toggle-btn svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* Tooltip on the toggle, shown on hover only while collapsed
+   (once expanded, the panel speaks for itself) */
+#sidebar.collapsed [data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(9, 20, 32, 0.95);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--sidebar-border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 1001;
+  animation: tooltipFade 0.15s ease;
+}
+
+@keyframes tooltipFade {
+  from { opacity: 0; transform: translateY(-50%) translateX(-4px); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+/* ---- Content pane: everything except the rail. Fades/slides away
+   on collapse instead of the whole sidebar disappearing ---- */
+#sidebar-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+#sidebar.collapsed #sidebar-content {
+  opacity: 0;
+  transform: translateX(-8px);
   pointer-events: none;
 }
 
@@ -320,7 +479,8 @@ html, body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 20px 20px 14px;
+  /* Extra right padding keeps the title clear of the floating toggle */
+  padding: 20px 58px 14px 20px;
   border-bottom: 1px solid var(--sidebar-border);
 }
 
@@ -335,24 +495,6 @@ html, body {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.55);
   margin-top: 3px;
-}
-
-#sidebar-close-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-#sidebar-close-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--accent);
 }
 
 #sidebar-count {
@@ -447,8 +589,8 @@ html, body {
   align-items: center;
   gap: 7px;
   background: linear-gradient(180deg, var(--sidebar-bg-top) 0%, var(--sidebar-bg-bottom) 100%);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--sidebar-border);
   padding: 9px 14px;
   border-radius: 20px;
@@ -473,7 +615,7 @@ html, body {
 #coords {
   position: absolute;
   bottom: 42px;
-  left: 14px;
+  /* horizontal position is handled up top, alongside the sidebar offset */
   background: var(--bg-panel);
   padding: 6px 12px;
   border-radius: 6px;
@@ -499,24 +641,38 @@ html, body {
   pointer-events: none;
 }
 
+/* Shared look for the map controls: the same dark glass as the top bar
+   and sidebar, so they read as one system instead of stray white chrome */
+#locate-btn,
+.leaflet-control-zoom {
+  background: var(--control-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 3px 12px rgba(0, 8, 16, 0.3);
+}
+
 #locate-btn {
   order: 1;
   pointer-events: auto;
-  width: 38px;
-  height: 38px;
-  background: #ffffff;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #555;
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
   transition: background 0.15s ease, color 0.15s ease;
 }
 
+/* The zoom buttons get their wash layered over the container's glass.
+   This button carries its own glass, so stack the wash on top as a
+   gradient layer instead of replacing the background outright. */
 #locate-btn:hover {
-  background: #d9534f;
+  background:
+    linear-gradient(var(--control-hover-wash), var(--control-hover-wash)),
+    var(--control-glass);
   color: #ffffff;
 }
 
@@ -525,28 +681,74 @@ html, body {
   outline: none;
 }
 
+/* ---- Basemap switcher: a preview tile of the layer you'd switch to,
+   captioned along the bottom edge ---- */
 #map-type-btn {
   order: 0;
   pointer-events: auto;
-  background: #ffffff;
-  color: #333;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 9px 14px;
-  border-radius: 20px;
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
-  transition: background 0.15s ease, color 0.15s ease;
-  white-space: nowrap;
+  user-select: none;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 12px rgba(0, 8, 16, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 #map-type-btn:hover {
-  background: #d9534f;
+  transform: translateY(-1px);
+  border-color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 8, 16, 0.45);
+}
+
+#map-type-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.map-type-thumb {
+  position: absolute;
+  inset: 0;
+}
+
+.map-type-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Only ever show the layer you'd switch to */
+#thumb-street {
+  display: none;
+}
+
+#map-type-btn.satellite-on #thumb-satellite {
+  display: none;
+}
+
+#map-type-btn.satellite-on #thumb-street {
+  display: block;
+}
+
+#map-type-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 2px 4px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
   color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.75) 65%);
 }
 
 #locate-btn.locating {
-  color: #d9534f;
+  color: var(--accent);
   animation: pulse 1s ease-in-out infinite;
 }
 
@@ -586,18 +788,18 @@ html, body {
   order: 2;
   pointer-events: auto;
   margin: 0 !important;
-  border-radius: 20px !important;
+  border-radius: 12px !important;
   overflow: hidden;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
-  border: none !important;
 }
 
 .leaflet-control-zoom a {
-  width: 38px !important;
+  width: 40px !important;
   height: 38px !important;
   line-height: 38px !important;
-  background: #ffffff !important;
-  color: #555 !important;
+  /* Transparent so the container's single glass pane shows through,
+     rather than each button carrying its own blur */
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.85) !important;
   border: none !important;
   transition: background 0.15s ease, color 0.15s ease;
   display: flex !important;
@@ -606,12 +808,18 @@ html, body {
 }
 
 .leaflet-control-zoom a:hover {
-  background: #d9534f !important;
+  background: var(--control-hover-wash) !important;
   color: #ffffff !important;
 }
 
+/* Leaflet's default disabled styling is a light grey fill, invisible here */
+.leaflet-control-zoom a.leaflet-disabled {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.25) !important;
+}
+
 .leaflet-control-zoom-in {
-  border-bottom: 1px solid #eee !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
 /* ---- Popup styling ---- */
@@ -625,7 +833,8 @@ html, body {
 }
 
 /* ---- Tablet/mobile: sidebar collapses into a bottom-sheet drawer
-   instead of a left-docked panel ---- */
+   instead of a left-docked panel. The rail concept is desktop-only,
+   so here "collapsed" means slid off-screen rather than shrunk. ---- */
 @media (max-width: 768px) {
   #sidebar {
     top: auto;
@@ -640,10 +849,23 @@ html, body {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.04),
       0 -8px 30px rgba(0, 8, 16, 0.4);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  /* Drawer slides down out of view instead of sliding left */
-  #sidebar.hidden {
+  /* On a bottom sheet, "collapse" means down, so the chevron points down */
+  #sidebar-toggle-btn svg {
+    transform: rotate(-90deg);
+  }
+
+  #sidebar-content {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  /* Drawer slides down out of view instead of shrinking to a rail */
+  #sidebar.collapsed {
+    width: 100%;
     transform: translateY(100%);
   }
 

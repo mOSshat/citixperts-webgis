@@ -1,7 +1,12 @@
 // Initialize the map, centered on Morocco
 // zoomControl is disabled here so we can re-add it in a position
-// that doesn't overlap the search bar (top-left)
-const map = L.map('map', { zoomControl: false }).setView([31.7917, -7.0926], 6);
+// that doesn't overlap the search bar (top-left).
+// preferCanvas draws the POI markers onto one canvas instead of giving
+// each its own SVG node, which keeps panning smooth as the set grows.
+const map = L.map('map', {
+  zoomControl: false,
+  preferCanvas: true,
+}).setView([31.7917, -7.0926], 6);
 
 // Add zoom controls to the bottom-right, well clear of the top search bar
 L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -66,13 +71,24 @@ const satelliteLayer = L.tileLayer(
 streetLayer.addTo(map);
 let isSatelliteView = false;
 
-// Show live coordinates as the mouse moves over the map
+// Show live coordinates as the mouse moves over the map.
+// mousemove fires far more often than the screen refreshes, so the latest
+// position is stashed and written out once per frame instead of once per
+// event — same readout, a fraction of the layout work.
 const coordsDisplay = document.getElementById('coords');
+let pendingLatLng = null;
+let coordsFrame = null;
 
 map.on('mousemove', (e) => {
-  const lat = e.latlng.lat.toFixed(5);
-  const lng = e.latlng.lng.toFixed(5);
-  coordsDisplay.textContent = `Lat: ${lat}, Lng: ${lng}`;
+  pendingLatLng = e.latlng;
+  if (coordsFrame !== null) return;
+
+  coordsFrame = requestAnimationFrame(() => {
+    coordsFrame = null;
+    const lat = pendingLatLng.lat.toFixed(5);
+    const lng = pendingLatLng.lng.toFixed(5);
+    coordsDisplay.textContent = `Lat: ${lat}, Lng: ${lng}`;
+  });
 });
 
 // Keep a reference to all POI layers so we can search through them later
@@ -209,7 +225,6 @@ function applyFilters() {
 const sidebar = document.getElementById('sidebar');
 const sidebarList = document.getElementById('sidebar-list');
 const sidebarCount = document.getElementById('sidebar-count');
-const sidebarCloseBtn = document.getElementById('sidebar-close-btn');
 const sidebarOpenBtn = document.getElementById('sidebar-open-btn');
 
 function buildSidebar() {
@@ -260,19 +275,49 @@ function renderSidebarList() {
   });
 }
 
-sidebarCloseBtn.addEventListener('click', () => {
-  sidebar.classList.add('hidden');
-  sidebarOpenBtn.classList.add('visible');
-});
+// ---- Sidebar collapse/expand: docked panel on desktop, bottom-sheet on mobile ----
 
-sidebarOpenBtn.addEventListener('click', () => {
-  sidebar.classList.remove('hidden');
-  sidebarOpenBtn.classList.remove('visible');
-});
+const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
+
+const SIDEBAR_STORAGE_KEY = 'citixperts-sidebar-collapsed';
+const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
+
+function setSidebarCollapsed(collapsed) {
+  sidebar.classList.toggle('collapsed', collapsed);
+  document.body.classList.toggle('sidebar-collapsed', collapsed);
+
+  sidebarToggleBtn.setAttribute(
+    'data-tooltip',
+    collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  );
+
+  // The mobile reopen pill only makes sense when the sheet has
+  // been swiped away; on desktop the toggle itself is always visible.
+  if (!isDesktop()) {
+    sidebarOpenBtn.classList.toggle('visible', collapsed);
+  } else {
+    sidebarOpenBtn.classList.remove('visible');
+  }
+
+  localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0');
+}
+
+function toggleSidebar() {
+  setSidebarCollapsed(!sidebar.classList.contains('collapsed'));
+}
+
+// Restore the user's last preference (desktop panel state only —
+// mobile always starts with the sheet open)
+const storedCollapsed = localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+setSidebarCollapsed(isDesktop() ? storedCollapsed : false);
+
+sidebarToggleBtn.addEventListener('click', toggleSidebar);
+sidebarOpenBtn.addEventListener('click', () => setSidebarCollapsed(false));
 
 // ---- Satellite / street view toggle ----
 
 const mapTypeToggleBtn = document.getElementById('map-type-btn');
+const mapTypeLabel = document.getElementById('map-type-label');
 
 mapTypeToggleBtn.addEventListener('click', () => {
   isSatelliteView = !isSatelliteView;
@@ -280,12 +325,18 @@ mapTypeToggleBtn.addEventListener('click', () => {
   if (isSatelliteView) {
     map.removeLayer(streetLayer);
     map.addLayer(satelliteLayer);
-    mapTypeToggleBtn.textContent = 'Map';
   } else {
     map.removeLayer(satelliteLayer);
     map.addLayer(streetLayer);
-    mapTypeToggleBtn.textContent = 'Satellite';
   }
+
+  // CSS swaps which inline thumbnail is visible off this one class
+  mapTypeToggleBtn.classList.toggle('satellite-on', isSatelliteView);
+
+  mapTypeLabel.textContent = isSatelliteView ? 'Map' : 'Satellite';
+  mapTypeToggleBtn.title = isSatelliteView
+    ? 'Switch to street view'
+    : 'Switch to satellite view';
 });
 
 // ---- Geolocation ----
