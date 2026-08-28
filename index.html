@@ -94,31 +94,14 @@
     </svg>
   </div>
 
-  <!-- Satellite / street view toggle. The thumbnails are inline stylised
-       art, not live tiles — a real tile per pan was costing more than it
-       was worth. Whichever one shows is the layer you'd switch to. -->
+  <!-- Satellite / street view toggle. Both thumbnails are real imagery of
+       Morocco, rendered once from a fixed bounding box and then cached —
+       the lag before came from refetching a tile on every pan, not from
+       showing a photo. Whichever one you see is the layer you'd switch to;
+       the image URLs live in the stylesheet. -->
   <div id="map-type-btn" title="Switch to satellite view">
-    <span class="map-type-thumb" id="thumb-satellite" aria-hidden="true">
-      <svg viewBox="0 0 58 58" preserveAspectRatio="xMidYMid slice">
-        <rect width="58" height="58" fill="#35502f"/>
-        <path d="M0 0h58v17c-9 5-17 0-27 4S9 16 0 20z" fill="#45633a"/>
-        <path d="M34 0h24v58H34z" fill="#7a6b3c" opacity=".5"/>
-        <ellipse cx="15" cy="43" rx="15" ry="9" fill="#2b452a"/>
-        <ellipse cx="46" cy="11" rx="7" ry="4" fill="#8d7c46" opacity=".65"/>
-        <path d="M-1 27c11-4 17 5 28 1s17-7 32-1" stroke="#4e93b8" stroke-width="3.4" fill="none"/>
-      </svg>
-    </span>
-    <span class="map-type-thumb" id="thumb-street" aria-hidden="true">
-      <svg viewBox="0 0 58 58" preserveAspectRatio="xMidYMid slice">
-        <rect width="58" height="58" fill="#f1eadd"/>
-        <path d="M0 34h58v24H0z" fill="#e3ecd4"/>
-        <path d="M43 0c4 12-2 20 3 30s1 20 5 28h7V0z" fill="#c9dded"/>
-        <path d="M-1 19h60" stroke="#ffffff" stroke-width="4"/>
-        <path d="M21 -1v60" stroke="#ffffff" stroke-width="4"/>
-        <path d="M37 -1v60" stroke="#ffffff" stroke-width="2.4"/>
-        <path d="M-1 41h60" stroke="#f3c268" stroke-width="3.4"/>
-      </svg>
-    </span>
+    <span class="map-type-thumb" id="thumb-satellite" aria-hidden="true"></span>
+    <span class="map-type-thumb" id="thumb-street" aria-hidden="true"></span>
     <span id="map-type-label">Satellite</span>
   </div>
 

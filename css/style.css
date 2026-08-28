@@ -708,19 +708,26 @@ body.sidebar-collapsed .leaflet-bottom.leaflet-left {
   transform: translateY(0) scale(0.97);
 }
 
+/* Real Esri imagery of Morocco — the Atlantic coast, the Atlas ridge and
+   the northern Sahara — rather than a generic globe. Both thumbnails share
+   one bounding box, so the toggle reads as the same place in two styles.
+   Fixed URLs, so each is fetched once and then served from cache. */
 .map-type-thumb {
   position: absolute;
   inset: 0;
+  background-color: #24333d; /* shows through until the image lands */
+  background-size: cover;
+  background-position: center;
 }
 
-.map-type-thumb svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+#thumb-satellite {
+  background-image: url("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-12,29,-2,37&bboxSR=4326&imageSR=3857&size=256,256&format=jpg&f=image");
 }
 
-/* Only ever show the layer you'd switch to */
+/* Hidden until you switch to satellite. display:none also defers the
+   fetch, so the street render costs nothing unless it's actually needed. */
 #thumb-street {
+  background-image: url("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/export?bbox=-12,29,-2,37&bboxSR=4326&imageSR=3857&size=256,256&format=jpg&f=image");
   display: none;
 }
 
@@ -820,6 +827,31 @@ body.sidebar-collapsed .leaflet-bottom.leaflet-left {
 
 .leaflet-control-zoom-in {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---- POI markers ---- */
+
+/* Leaflet's default divIcon carries a white box and border; clear it so
+   only the dot inside shows */
+.poi-marker-wrap {
+  background: transparent;
+  border: none;
+}
+
+.poi-marker {
+  display: block;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.poi-marker:hover {
+  transform: scale(1.25);
 }
 
 /* ---- Popup styling ---- */

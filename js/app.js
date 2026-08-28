@@ -1,12 +1,7 @@
 // Initialize the map, centered on Morocco
 // zoomControl is disabled here so we can re-add it in a position
-// that doesn't overlap the search bar (top-left).
-// preferCanvas draws the POI markers onto one canvas instead of giving
-// each its own SVG node, which keeps panning smooth as the set grows.
-const map = L.map('map', {
-  zoomControl: false,
-  preferCanvas: true,
-}).setView([31.7917, -7.0926], 6);
+// that doesn't overlap the search bar (top-left)
+const map = L.map('map', { zoomControl: false }).setView([31.7917, -7.0926], 6);
 
 // Add zoom controls to the bottom-right, well clear of the top search bar
 L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -111,14 +106,21 @@ fetch('data/pois.geojson')
     allFeatures = data.features;
 
     poiLayer = L.geoJSON(data, {
+      // divIcon markers rather than circleMarkers. Vector layers live on a
+      // renderer that Leaflet CSS-scales during a zoom animation, so a long
+      // flyTo blew the circles up to several hundred times their size before
+      // snapping back on arrival. Markers get repositioned, never scaled.
       pointToLayer: (feature, latlng) => {
-        return L.circleMarker(latlng, {
-          radius: 8,
-          fillColor: categoryColors[feature.properties.category] || '#777',
-          color: '#ffffff',
-          weight: 2,
-          opacity: 1,
-          fillOpacity: 0.9,
+        const color = categoryColors[feature.properties.category] || '#777';
+
+        return L.marker(latlng, {
+          title: feature.properties.name,
+          icon: L.divIcon({
+            className: 'poi-marker-wrap',
+            html: `<span class="poi-marker" style="background:${color}"></span>`,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8],
+          }),
         });
       },
       onEachFeature: (feature, layer) => {
@@ -220,6 +222,51 @@ function applyFilters() {
   renderSidebarList();
 }
 
+// ---- Focusing a single POI ----
+
+// Close enough to read the streets around a landmark, rather than the
+// country-scale view you'd get from the default zoom.
+const POI_FOCUS_ZOOM = 15;
+
+// Only one popup should be waiting on a flight at a time. Clicking a
+// second place mid-flight otherwise pops the first one open on the way past.
+let pendingPopup = null;
+
+// On mobile the sidebar is a bottom sheet covering the lower ~two thirds of
+// the map, so a POI centred normally lands underneath it. Returns how many
+// pixels of the map are hidden, or 0 when nothing is in the way.
+function coveredMapHeight() {
+  if (isDesktop() || sidebar.classList.contains('collapsed')) return 0;
+  return sidebar.getBoundingClientRect().height;
+}
+
+// Queue a popup to open once the current flight lands, replacing whatever
+// was already waiting. Opening it up front would leave it dangling
+// off-screen for the whole animation.
+function popupOnArrival(open) {
+  if (pendingPopup) map.off('moveend', pendingPopup);
+  pendingPopup = () => {
+    pendingPopup = null;
+    open();
+  };
+  map.once('moveend', pendingPopup);
+}
+
+// Fly to a place and open its popup once we've actually arrived.
+function focusFeature(feature, zoom = POI_FOCUS_ZOOM) {
+  const [lng, lat] = feature.geometry.coordinates;
+  let target = L.latLng(lat, lng);
+
+  // Shift the centre south so the POI itself sits in the visible strip
+  const covered = coveredMapHeight();
+  if (covered > 0) {
+    target = map.unproject(map.project(target, zoom).add([0, covered / 2]), zoom);
+  }
+
+  popupOnArrival(() => feature._layer.openPopup());
+  map.flyTo(target, zoom, { duration: 1.1 });
+}
+
 // ---- Sidebar: full list of places ----
 
 const sidebar = document.getElementById('sidebar');
@@ -260,9 +307,7 @@ function renderSidebarList() {
     item.appendChild(text);
 
     item.addEventListener('click', () => {
-      const [lng, lat] = feature.geometry.coordinates;
-      map.setView([lat, lng], 10);
-      feature._layer.openPopup();
+      focusFeature(feature);
 
       // Highlight the selected item
       document.querySelectorAll('.sidebar-item.active').forEach((el) =>
@@ -495,9 +540,7 @@ function renderLocalMatches(query) {
     item.innerHTML = `${feature.properties.name} <span class="result-tag">POI</span>`;
 
     item.addEventListener('click', () => {
-      const [lng, lat] = feature.geometry.coordinates;
-      map.setView([lat, lng], 10);
-      feature._layer.openPopup();
+      focusFeature(feature);
       closeSearchResults(feature.properties.name);
     });
 
@@ -529,12 +572,33 @@ function searchAnyLocation(query) {
         item.addEventListener('click', () => {
           const lat = parseFloat(place.lat);
           const lng = parseFloat(place.lon);
-          map.setView([lat, lng], 13);
 
-          L.popup()
-            .setLatLng([lat, lng])
-            .setContent(`<strong>${place.display_name}</strong>`)
-            .openOn(map);
+          popupOnArrival(() => {
+            L.popup()
+              .setLatLng([lat, lng])
+              .setContent(`<strong>${place.display_name}</strong>`)
+              .openOn(map);
+          });
+
+          // Nominatim hands back a bounding box, so a city can frame as a
+          // city and a single building as a building, rather than forcing
+          // one fixed zoom onto both
+          const bounds = place.boundingbox;
+          if (bounds && bounds.length === 4) {
+            map.flyToBounds(
+              [
+                [parseFloat(bounds[0]), parseFloat(bounds[2])],
+                [parseFloat(bounds[1]), parseFloat(bounds[3])],
+              ],
+              {
+                maxZoom: POI_FOCUS_ZOOM,
+                duration: 1.1,
+                paddingBottomRight: [0, coveredMapHeight()],
+              }
+            );
+          } else {
+            map.flyTo([lat, lng], POI_FOCUS_ZOOM, { duration: 1.1 });
+          }
 
           closeSearchResults(place.display_name);
         });
