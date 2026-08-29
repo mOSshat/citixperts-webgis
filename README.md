@@ -56,6 +56,6 @@ citixperts-webgis/
 ## Credits
 
 - **Intern:** Mossaab Toualia — Bachelor of Computer Science and Technology, South China University of Technology
-- **Supervisor:** Dr. Badr Ben Hichou — CEO, CitiXperts SARL
+- **Supervisor:** Dr. Badr Ben Hichou — CitiXperts SARL
 - **Map data:** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 - **Satellite imagery:** © Esri, Maxar, Earthstar Geographics
