@@ -364,7 +364,27 @@ sidebarOpenBtn.addEventListener('click', () => setSidebarCollapsed(false));
 const mapTypeToggleBtn = document.getElementById('map-type-btn');
 const mapTypeLabel = document.getElementById('map-type-label');
 
+// Both preview thumbnails are only fetched the first time someone actually
+// pays attention to this button (hover, keyboard focus, or touch) — a
+// visitor who never opens satellite view never downloads either image.
+let thumbsLoaded = false;
+function loadMapTypeThumbnails() {
+  if (thumbsLoaded) return;
+  thumbsLoaded = true;
+
+  const satUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-12,29,-2,37&bboxSR=4326&imageSR=3857&size=256,256&format=jpg&f=image';
+  const streetUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/export?bbox=-12,29,-2,37&bboxSR=4326&imageSR=3857&size=256,256&format=jpg&f=image';
+
+  document.getElementById('thumb-satellite').style.backgroundImage = `url("${satUrl}")`;
+  document.getElementById('thumb-street').style.backgroundImage = `url("${streetUrl}")`;
+}
+
+mapTypeToggleBtn.addEventListener('mouseenter', loadMapTypeThumbnails, { once: true });
+mapTypeToggleBtn.addEventListener('focus', loadMapTypeThumbnails, { once: true });
+mapTypeToggleBtn.addEventListener('touchstart', loadMapTypeThumbnails, { once: true, passive: true });
+
 mapTypeToggleBtn.addEventListener('click', () => {
+  loadMapTypeThumbnails(); // safety net in case click fires without a prior hover/focus (e.g. some assistive tech)
   isSatelliteView = !isSatelliteView;
 
   if (isSatelliteView) {
@@ -502,6 +522,7 @@ const searchResults = document.getElementById('search-results');
 
 let searchDebounceTimer = null;
 let currentSearchToken = 0; // used to ignore stale/late API responses
+let currentSearchController = null; // cancels the in-flight request itself, not just its result
 
 searchInput.addEventListener('input', () => {
   const query = searchInput.value.trim();
@@ -553,11 +574,17 @@ function renderLocalMatches(query) {
 function searchAnyLocation(query) {
   const token = ++currentSearchToken;
 
+  // Cancel whatever the previous keystroke kicked off — no point letting
+  // it finish downloading a response we're just going to throw away
+  if (currentSearchController) currentSearchController.abort();
+  currentSearchController = new AbortController();
+
   // Nominatim: OpenStreetMap's free geocoding service, finds any named place
   const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`;
 
   fetch(url, {
     headers: { 'Accept-Language': 'en' },
+    signal: currentSearchController.signal,
   })
     .then((response) => response.json())
     .then((results) => {
@@ -609,6 +636,9 @@ function searchAnyLocation(query) {
       searchResults.style.display = searchResults.children.length > 0 ? 'block' : 'none';
     })
     .catch((error) => {
+      // AbortError just means a newer keystroke cancelled this request —
+      // that's expected behavior, not a real failure
+      if (error.name === 'AbortError') return;
       console.error('Geocoding error:', error);
     });
 }

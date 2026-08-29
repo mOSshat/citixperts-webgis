@@ -171,15 +171,6 @@ body.sidebar-collapsed .leaflet-bottom.leaflet-left {
   box-shadow: 0 0 0 3px rgba(255, 122, 114, 0.2);
 }
 
-/* ---- Top bar right-side actions ---- */
-#top-bar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
 #search-results {
   display: none;
   position: absolute;
@@ -711,7 +702,9 @@ body.sidebar-collapsed .leaflet-bottom.leaflet-left {
 /* Real Esri imagery of Morocco — the Atlantic coast, the Atlas ridge and
    the northern Sahara — rather than a generic globe. Both thumbnails share
    one bounding box, so the toggle reads as the same place in two styles.
-   Fixed URLs, so each is fetched once and then served from cache. */
+   Neither `background-image` is set here: both are lazy-loaded via JS on
+   the button's first hover/focus, so a visitor who never touches this
+   button never pays for either image request. */
 .map-type-thumb {
   position: absolute;
   inset: 0;
@@ -720,14 +713,7 @@ body.sidebar-collapsed .leaflet-bottom.leaflet-left {
   background-position: center;
 }
 
-#thumb-satellite {
-  background-image: url("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-12,29,-2,37&bboxSR=4326&imageSR=3857&size=256,256&format=jpg&f=image");
-}
-
-/* Hidden until you switch to satellite. display:none also defers the
-   fetch, so the street render costs nothing unless it's actually needed. */
 #thumb-street {
-  background-image: url("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/export?bbox=-12,29,-2,37&bboxSR=4326&imageSR=3857&size=256,256&format=jpg&f=image");
   display: none;
 }
 
@@ -946,11 +932,6 @@ body.sidebar-collapsed .leaflet-bottom.leaflet-left {
 
   #search-container {
     max-width: none;
-  }
-
-  #top-bar-actions {
-    margin-left: 0;
-    justify-content: center;
   }
 
   #sidebar {

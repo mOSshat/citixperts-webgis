@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CitiXperts Web GIS</title>
 
+  <!-- Preconnect: starts DNS + TLS handshakes with map/search providers
+       before they're actually requested, shaving latency off the first
+       tile and the first geocoding search — most noticeable on slower
+       or higher-latency connections. -->
+  <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+  <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+
   <!-- Leaflet CSS -->
   <link
     rel="stylesheet"
